@@ -103,7 +103,7 @@
       uploaded: (value) => `আপলোড ${value} Mbps`,
       pinged: (value) => `পিং ${value} ms`,
       jittered: (value) => `জিটার ${value} ms`,
-      quality: "নেটওয়ার্কের মান", qualityExcellent: "চমৎকার", qualityGood: "ভালো", qualityFair: "মোটামুটি", qualityPoor: "দুর্বল", packetLoss: "প্যাকেট লস", saveCard: "রেজাল্ট কার্ড সেভ", chartTitle: "স্পিডের ইতিহাস", cardSaved: "রেজাল্ট কার্ড তৈরি হয়েছে"
+      quality: "নেটওয়ার্কের মান", qualityExcellent: "চমৎকার", qualityGood: "ভালো", qualityFair: "মোটামুটি", qualityPoor: "দুর্বল", packetLoss: "পিং পরীক্ষায় ব্যর্থতা", saveCard: "রেজাল্ট কার্ড সেভ", chartTitle: "স্পিডের ইতিহাস", cardSaved: "রেজাল্ট কার্ড তৈরি হয়েছে"
     },
     en: {
       eyebrow: "A trusted speed test for Bangladesh",
@@ -195,7 +195,7 @@
       uploaded: (value) => `Upload ${value} Mbps`,
       pinged: (value) => `Ping ${value} ms`,
       jittered: (value) => `Jitter ${value} ms`,
-      quality: "Network quality", qualityExcellent: "Excellent", qualityGood: "Good", qualityFair: "Fair", qualityPoor: "Poor", packetLoss: "Packet loss", saveCard: "Save result card", chartTitle: "Speed history", cardSaved: "Result card created"
+      quality: "Network quality", qualityExcellent: "Excellent", qualityGood: "Good", qualityFair: "Fair", qualityPoor: "Poor", packetLoss: "Failed ping probes", saveCard: "Save result card", chartTitle: "Speed history", cardSaved: "Result card created"
     }
   };
 
@@ -503,21 +503,40 @@
           : /tehran|iran/i.test(name) ? 3 : /amsterdam|europe|london|frankfurt/i.test(name) ? 4 : 5;
         return { server, score };
       }).sort((a, b) => a.score - b.score);
-      const asian = ranked.filter((item) => item.score <= 3);
-      const candidates = (asian.length ? asian : ranked).slice(0, MAX_CANDIDATES).map((item) => item.server);
-      if (!candidates.length) throw new Error("insecure-server");
-      const results = await Promise.all(candidates.map(async (server) => {
-        try {
-          return await checkServer(server, signal);
-        } catch (error) {
-          if (error.name === "AbortError") throw error;
-          return null;
+      // Try Asia first, then fall back to the rest of the public server list.
+      // Work in small batches so a long server list does not create a burst of requests.
+      const asia = ranked.filter((item) => item.score <= 3);
+      const otherRegions = ranked.filter((item) => item.score > 3);
+      if (!ranked.length) throw new Error("insecure-server");
+
+      const batches = [];
+      const addBatches = (items) => {
+        for (let index = 0; index < items.length; index += MAX_CANDIDATES) {
+          batches.push(items.slice(index, index + MAX_CANDIDATES));
         }
-      }));
-      if (runId !== testRunId || signal.aborted) throw new DOMException("Test cancelled", "AbortError");
-      const responsive = results.filter(Boolean).sort((a, b) => a.ping - b.ping);
-      if (!responsive.length) throw new Error("no-server");
-      return responsive[0];
+      };
+      addBatches(asia);
+      addBatches(otherRegions);
+
+      for (const batch of batches) {
+        if (runId !== testRunId || signal.aborted) {
+          throw new DOMException("Test cancelled", "AbortError");
+        }
+        const results = await Promise.all(batch.map(async ({ server }) => {
+          try {
+            return await checkServer(server, signal);
+          } catch (error) {
+            if (error.name === "AbortError" && signal.aborted) throw error;
+            return null;
+          }
+        }));
+        if (runId !== testRunId || signal.aborted) {
+          throw new DOMException("Test cancelled", "AbortError");
+        }
+        const responsive = results.filter(Boolean).sort((a, b) => a.ping - b.ping);
+        if (responsive.length) return responsive[0];
+      }
+      throw new Error("no-server");
     } catch (error) {
       if (error.name === "AbortError" && signal.aborted) throw error;
       if (error.name === "TimeoutError") throw error;
