@@ -139,7 +139,7 @@ h1, h2, p { margin: 0; }
 .metric-reading small { color: #7e8a9c; font-size: 10px; font-weight: 600; letter-spacing: 0; }
 .metric-foot { margin-top: 7px; color: #718094; font-size: 9px; line-height: 1.5; }
 .share-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 13px; }
-.button-outline { min-height: 37px; padding: 0 13px; font-size: 10px; }
+.button-outline { min-height: 37px; padding: 0 13px; font-size: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
 .button-outline svg { width: 15px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
 .lower-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
@@ -228,3 +228,6 @@ h1, h2, p { margin: 0; }
 
 /* Free quality and history upgrades */
 .quality-card{display:flex;justify-content:space-between;gap:14px;margin-top:14px;padding:15px 17px;border:1px solid var(--border);border-radius:15px;background:linear-gradient(145deg,rgba(20,27,40,.9),rgba(14,19,29,.92))}.quality-card[hidden]{display:none}.quality-card>div{display:flex;flex-direction:column;gap:5px}.quality-title,.chart-title{color:#8290a3;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.quality-card strong{color:#e8f0fa;font-size:15px}.quality-score{color:var(--cyan);font-size:11px;font-weight:700}.history-chart-wrap{margin:14px 0;padding:12px;border:1px solid rgba(164,183,210,.1);border-radius:12px;background:rgba(255,255,255,.02)}.history-chart{display:block;width:100%;height:116px;margin-top:8px}.chart-legend{display:flex;gap:14px;color:#8190a4;font-size:9px}.chart-legend span:first-child{color:#52e4d0}.chart-legend span:last-child{color:#78aaff}@media(max-width:680px){.quality-card{padding:13px}.share-actions{flex-wrap:wrap}.share-actions .button{flex:1 1 auto}}
+
+/* Ensure result actions remain readable on narrow mobile screens. */
+@media(max-width:520px){.share-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.share-actions .button{width:100%;min-width:0;padding:0 8px;font-size:10px}.share-actions .button svg{flex:0 0 15px}}
