@@ -1,4 +1,4 @@
-# SpeedCheck BD
+# SpeedCheck BD MH SupTo
 
 A mobile-first, Bengali-default internet speed test for Android Chrome and desktop. It is a static Progressive Web App: no login, ads, telemetry, database, or third-party JavaScript.
 
@@ -24,7 +24,7 @@ The app uses relative paths and does not require a build step, server-side code,
 
 1. Open the published HTTPS site in Chrome.
 2. Open Chrome's menu and choose **Install app** or **Add to Home screen**.
-3. Confirm. Launch SpeedCheck BD from the home screen for its standalone app view.
+3. Confirm. Launch SpeedCheck BD MH SupTo from the home screen for its standalone app view.
 
 The first online visit caches the app shell. Previously visited pages can open offline, but every speed test requires an internet connection.
 
