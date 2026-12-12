@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "SpeedCheck BD — Internet Speed Test",
+  "short_name": "SpeedCheck BD",
+  "description": "A private, bilingual internet speed test for Bangladesh.",
+  "lang": "bn",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090d15",
+  "theme_color": "#090d15",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

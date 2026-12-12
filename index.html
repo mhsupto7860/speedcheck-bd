@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#090d15">
+    <meta name="description" content="বাংলা ও ইংরেজিতে আপনার ইন্টারনেটের আসল গতি পরীক্ষা করুন।">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="stylesheet" href="./styles.css">
+    <title>SpeedCheck BD — ইন্টারনেট স্পিড টেস্ট</title>
+  </head>
+  <body>
+    <div class="page-glow page-glow-top" aria-hidden="true"></div>
+    <div class="page-glow page-glow-bottom" aria-hidden="true"></div>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="SpeedCheck BD">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><path d="M5.2 21.3a11.2 11.2 0 1 1 21.6 0" /><path d="m16 17.1 6-6.2M9.3 21.3h13.4" /><circle cx="16" cy="17.1" r="1.7" /></svg>
+          </span>
+          <span class="brand-name">SpeedCheck <span>BD</span></span>
+        </a>
+        <div class="topbar-actions">
+          <div class="online-pill" id="onlineIndicator"><span class="status-dot"></span><span id="onlineText"></span></div>
+          <button class="language-switch" id="languageToggle" type="button" aria-label="Switch language">EN</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="pageTitle">
+          <div class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="eyebrow"></span></div>
+          <h1 id="pageTitle" data-i18n="title"></h1>
+          <p class="hero-copy" data-i18n="subtitle"></p>
+
+          <div class="test-card" id="testCard" data-stage="idle">
+            <div class="test-card-top">
+              <div>
+                <p class="card-kicker" data-i18n="yourConnection"></p>
+                <p class="server-line"><span class="server-indicator"></span><span id="serverLabel" data-i18n="serverSearching"></span></p>
+              </div>
+              <span class="secure-badge"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5.3a3.5 3.5 0 0 1 7 0V7M3.3 7h9.4v6.2H3.3z" /></svg><span data-i18n="secure"></span></span>
+            </div>
+
+            <div class="gauge-wrap" aria-label="Speedometer">
+              <svg class="gauge" viewBox="0 0 260 260" role="img" aria-labelledby="gaugeTitle gaugeDesc">
+                <title id="gaugeTitle" data-i18n="gaugeTitle"></title>
+                <desc id="gaugeDesc" data-i18n="gaugeDesc"></desc>
+                <circle class="gauge-halo" cx="130" cy="130" r="118"></circle>
+                <circle class="gauge-track" cx="130" cy="130" r="105"></circle>
+                <circle class="gauge-progress" id="gaugeProgress" cx="130" cy="130" r="105"></circle>
+                <g class="gauge-ticks" aria-hidden="true">
+                  <path d="M130 20v9M52.2 52.2l6.4 6.4M20 130h9M52.2 207.8l6.4-6.4M130 240v-9M207.8 207.8l-6.4-6.4M240 130h-9M207.8 52.2l-6.4 6.4" />
+                </g>
+                <g class="needle" id="gaugeNeedle" transform="rotate(-135 130 130)">
+                  <path class="needle-shadow" d="M130 130 130 52"></path>
+                  <path class="needle-shaft" d="M130 130 130 52"></path>
+                  <circle class="needle-hub" cx="130" cy="130" r="7"></circle>
+                </g>
+              </svg>
+              <div class="gauge-reading">
+                <span class="gauge-value" id="gaugeValue" aria-live="polite">—</span>
+                <span class="gauge-unit" id="gaugeUnit">Mbps</span>
+                <span class="gauge-caption" id="gaugeCaption" data-i18n="ready"></span>
+              </div>
+            </div>
+
+            <div class="test-progress" id="testProgress" hidden>
+              <div class="progress-labels"><span id="progressLabel"></span><span id="progressPercent">0%</span></div>
+              <div class="progress-track"><span id="progressFill"></span></div>
+            </div>
+
+            <div class="primary-actions">
+              <button class="button button-primary" id="startButton" type="button">
+                <span class="button-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m7 4.8 8 5.2-8 5.2z" /></svg></span>
+                <span id="startButtonText" data-i18n="startTest"></span>
+              </button>
+              <button class="button button-secondary" id="cancelButton" type="button" hidden data-i18n="cancelTest"></button>
+              <button class="button button-secondary" id="retryButton" type="button" hidden data-i18n="testAgain"></button>
+            </div>
+            <p class="error-message" id="errorMessage" role="alert" hidden></p>
+            <p class="offline-note" id="offlineNote" hidden><span class="offline-icon">!</span><span data-i18n="offlineNotice"></span></p>
+            <p class="privacy-note"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13 4v3.3c0 3.1-2.1 5.5-5 6.9-2.9-1.4-5-3.8-5-6.9V4zM5.7 7.9l1.5 1.5 3.2-3.2" /></svg><span data-i18n="privacyNote"></span></p>
+          </div>
+        </section>
+
+        <section class="metrics-section" aria-labelledby="metricsTitle">
+          <div class="section-heading">
+            <div><p class="section-overline" data-i18n="resultsOverline"></p><h2 id="metricsTitle" data-i18n="resultsTitle"></h2></div>
+            <span class="result-state" id="resultState"><span class="result-state-dot"></span><span id="resultStateText" data-i18n="notTested"></span></span>
+          </div>
+          <div class="metrics-grid">
+            <article class="metric-card metric-download">
+              <div class="metric-top"><span class="metric-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0 4-4m-4 4L6 9M4 16h12" /></svg></span><span class="metric-label" data-i18n="download"></span></div>
+              <div class="metric-reading"><span id="downloadValue">—</span><small>Mbps</small></div>
+              <p class="metric-foot" data-i18n="downFromInternet"></p>
+            </article>
+            <article class="metric-card metric-upload">
+              <div class="metric-top"><span class="metric-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17V7m0 0 4 4m-4-4-4 4M4 4h12" /></svg></span><span class="metric-label" data-i18n="upload"></span></div>
+              <div class="metric-reading"><span id="uploadValue">—</span><small>Mbps</small></div>
+              <p class="metric-foot" data-i18n="upToInternet"></p>
+            </article>
+            <article class="metric-card metric-ping">
+              <div class="metric-top"><span class="metric-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 10h3l2-5 4 10 2-5h4" /></svg></span><span class="metric-label" data-i18n="ping"></span></div>
+              <div class="metric-reading"><span id="pingValue">—</span><small>ms</small></div>
+              <p class="metric-foot" data-i18n="responseTime"></p>
+            </article>
+            <article class="metric-card metric-jitter">
+              <div class="metric-top"><span class="metric-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 12h3l2-7 4 10 2-6h4" /></svg></span><span class="metric-label" data-i18n="jitter"></span></div>
+              <div class="metric-reading"><span id="jitterValue">—</span><small>ms</small></div>
+              <p class="metric-foot" data-i18n="connectionStability"></p>
+            </article>
+          </div>
+          <div class="share-actions" id="shareActions" hidden>
+            <button class="button button-outline" id="copyButton" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="9" height="10" rx="1.5" /><path d="M13 7V4.5A1.5 1.5 0 0 0 11.5 3h-7A1.5 1.5 0 0 0 3 4.5v7A1.5 1.5 0 0 0 4.5 13H7" /></svg><span data-i18n="copyResults"></span></button>
+            <button class="button button-outline" id="shareButton" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="15" cy="4.5" r="2" /><circle cx="5" cy="10" r="2" /><circle cx="15" cy="15.5" r="2" /><path d="m6.8 9 6.4-3.5m-6.4 5.5 6.4 3.5" /></svg><span data-i18n="shareResults"></span></button>
+          </div>
+        </section>
+
+        <div class="lower-grid">
+          <section class="info-card network-card" aria-labelledby="networkTitle">
+            <div class="section-heading compact-heading"><div><p class="section-overline" data-i18n="liveInfo"></p><h2 id="networkTitle" data-i18n="networkTitle"></h2></div><span class="live-indicator"><span></span><span data-i18n="browserData"></span></span></div>
+            <div class="network-grid">
+              <div class="network-item"><span data-i18n="connectionType"></span><strong id="connectionType" data-i18n="notAvailable"></strong></div>
+              <div class="network-item"><span data-i18n="effectiveType"></span><strong id="effectiveType" data-i18n="notAvailable"></strong></div>
+              <div class="network-item"><span data-i18n="estimatedDownlink"></span><strong id="estimatedDownlink" data-i18n="notAvailable"></strong></div>
+              <div class="network-item"><span data-i18n="estimatedRtt"></span><strong id="estimatedRtt" data-i18n="notAvailable"></strong></div>
+            </div>
+            <p class="info-footnote" data-i18n="networkFootnote"></p>
+          </section>
+
+          <section class="info-card history-card" aria-labelledby="historyTitle">
+            <div class="section-heading compact-heading"><div><p class="section-overline" data-i18n="savedLocally"></p><h2 id="historyTitle" data-i18n="historyTitle"></h2></div><span class="history-count" id="historyCount">0</span></div>
+            <button class="history-toggle" id="historyToggle" type="button" aria-expanded="false" aria-controls="historyContent"><span id="historyToggleText" data-i18n="viewHistory"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg></button>
+            <div class="history-content" id="historyContent" hidden>
+              <div class="empty-history" id="emptyHistory"><span class="empty-history-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" /></svg></span><strong data-i18n="emptyHistoryTitle"></strong><span data-i18n="emptyHistoryCopy"></span></div>
+              <ul class="history-list" id="historyList"></ul>
+              <button class="clear-history" id="clearHistoryButton" type="button" hidden data-i18n="clearHistory"></button>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <footer class="footer">
+        <span class="footer-brand"><span class="footer-mark">S</span>SpeedCheck BD</span>
+        <span data-i18n="footerNote"></span>
+        <span class="footer-dot">·</span>
+        <span data-i18n="noTracking"></span>
+      </footer>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js" defer></script>
+  </body>
+</html>
