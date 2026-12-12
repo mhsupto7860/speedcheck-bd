@@ -3,7 +3,7 @@
 
   const SERVER_LIST_URL =
 
-"https://raw.githubusercontent.com/librespeed/speedtest /master/server-list.json";
+"https://librespeed.org/backend-servers/servers.php";
   const HISTORY_KEY = "speedcheck-bd-history-v1";
   const LANGUAGE_KEY = "speedcheck-bd-language";
   const HISTORY_LIMIT = 25;
