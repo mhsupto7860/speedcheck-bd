@@ -285,7 +285,7 @@
 
   function applyLanguage() {
     document.documentElement.lang = language;
-    document.title = language === "bn" ? "SpeedCheck BD — ইন্টারনেট স্পিড টেস্ট" : "SpeedCheck BD — Internet Speed Test";
+    document.title = language === "bn" ? "SpeedCheck BD MH SupTo — ইন্টারনেট স্পিড টেস্ট" : "SpeedCheck BD MH SupTo — Internet Speed Test";
     document.querySelector('meta[name="description"]').content = language === "bn"
       ? "বাংলা ও ইংরেজিতে আপনার ইন্টারনেটের আসল গতি পরীক্ষা করুন।"
       : "Measure your real internet speed in Bengali or English.";
@@ -985,7 +985,7 @@
     const ctx = canvas.getContext("2d"), gradient = ctx.createLinearGradient(0, 0, 1080, 720);
     gradient.addColorStop(0, "#111c2b"); gradient.addColorStop(1, "#080d16"); ctx.fillStyle = gradient; ctx.fillRect(0, 0, 1080, 720);
     ctx.strokeStyle = "rgba(82,228,208,.45)"; ctx.lineWidth = 3; ctx.strokeRect(28, 28, 1024, 664);
-    ctx.fillStyle = "#52e4d0"; ctx.font = "700 42px sans-serif"; ctx.fillText("SpeedCheck BD", 72, 105);
+    ctx.fillStyle = "#52e4d0"; ctx.font = "700 42px sans-serif"; ctx.fillText("SpeedCheck BD MH SupTo", 72, 105);
     ctx.fillStyle = "#eef4fb"; ctx.font = "700 34px sans-serif"; ctx.fillText(language === "bn" ? "আপনার ইন্টারনেটের ফলাফল" : "Your internet speed results", 72, 185);
     const metrics = [[t("download"), currentResult.download.toFixed(2), "Mbps"], [t("upload"), currentResult.upload.toFixed(2), "Mbps"], [t("ping"), currentResult.ping.toFixed(0), "ms"], [t("jitter"), currentResult.jitter.toFixed(1), "ms"]];
     metrics.forEach((m, i) => { const x = 72 + (i % 2) * 480, y = 300 + Math.floor(i / 2) * 155; ctx.fillStyle = "#172538"; ctx.fillRect(x, y - 55, 430, 120); ctx.fillStyle = "#91a2b8"; ctx.font = "600 24px sans-serif"; ctx.fillText(m[0], x + 24, y - 12); ctx.fillStyle = "#f4f8ff"; ctx.font = "700 48px sans-serif"; ctx.fillText(m[1], x + 24, y + 42); ctx.fillStyle = "#91a2b8"; ctx.font = "22px sans-serif"; ctx.fillText(m[2], x + 300, y + 40); });
@@ -998,7 +998,7 @@
   function resultText(result) {
     const date = formatDate(result.date);
     return [
-      `SpeedCheck BD — ${date}`,
+      `SpeedCheck BD MH SupTo — ${date}`,
       `${t("download")}: ${number(result.download)} Mbps`,
       `${t("upload")}: ${number(result.upload)} Mbps`,
       `${t("ping")}: ${number(result.ping)} ms`,
@@ -1040,7 +1040,7 @@
     const text = resultText(currentResult);
     if (navigator.share) {
       try {
-        await navigator.share({ title: "SpeedCheck BD", text });
+        await navigator.share({ title: "SpeedCheck BD MH SupTo", text });
         return;
       } catch (error) {
         if (error.name === "AbortError") return;
