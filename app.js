@@ -102,7 +102,8 @@
       downloaded: (value) => `ডাউনলোড ${value} Mbps`,
       uploaded: (value) => `আপলোড ${value} Mbps`,
       pinged: (value) => `পিং ${value} ms`,
-      jittered: (value) => `জিটার ${value} ms`
+      jittered: (value) => `জিটার ${value} ms`,
+      quality: "নেটওয়ার্কের মান", qualityExcellent: "চমৎকার", qualityGood: "ভালো", qualityFair: "মোটামুটি", qualityPoor: "দুর্বল", packetLoss: "প্যাকেট লস", saveCard: "রেজাল্ট কার্ড সেভ", chartTitle: "স্পিডের ইতিহাস", cardSaved: "রেজাল্ট কার্ড তৈরি হয়েছে"
     },
     en: {
       eyebrow: "A trusted speed test for Bangladesh",
@@ -193,7 +194,8 @@
       downloaded: (value) => `Download ${value} Mbps`,
       uploaded: (value) => `Upload ${value} Mbps`,
       pinged: (value) => `Ping ${value} ms`,
-      jittered: (value) => `Jitter ${value} ms`
+      jittered: (value) => `Jitter ${value} ms`,
+      quality: "Network quality", qualityExcellent: "Excellent", qualityGood: "Good", qualityFair: "Fair", qualityPoor: "Poor", packetLoss: "Packet loss", saveCard: "Save result card", chartTitle: "Speed history", cardSaved: "Result card created"
     }
   };
 
@@ -239,6 +241,12 @@
     historyList: $("#historyList"),
     emptyHistory: $("#emptyHistory"),
     clearHistory: $("#clearHistoryButton"),
+    historyChart: $("#historyChart"),
+    qualityCard: $("#qualityCard"),
+    qualityScore: $("#qualityScore"),
+    qualityLabel: $("#qualityLabel"),
+    packetLoss: $("#packetLoss"),
+    saveCard: $("#saveCardButton"),
     toast: $("#toast")
   };
 
@@ -309,7 +317,7 @@
       return saved.filter((entry) => entry && typeof entry.id === "string"
         && Number.isFinite(entry.download) && Number.isFinite(entry.upload)
         && Number.isFinite(entry.ping) && Number.isFinite(entry.jitter)
-        && typeof entry.date === "string").slice(0, HISTORY_LIMIT);
+        && typeof entry.date === "string").map((entry) => ({ ...entry, packetLoss: Number.isFinite(entry.packetLoss) ? entry.packetLoss : 0 })).slice(0, HISTORY_LIMIT);
     } catch (error) {
       console.warn("Could not read local test history.", error);
       return [];
@@ -457,16 +465,13 @@
   }
 
   async function checkServer(server, signal) {
-    const samples = [];
-    for (let index = 0; index < 3; index += 1) {
-      if (signal.aborted) throw new DOMException("Test cancelled", "AbortError");
-      samples.push(await readPing(server, signal));
-    }
+    const attempts = await Promise.allSettled(Array.from({ length: 4 }, () => readPing(server, signal)));
+    if (signal.aborted) throw new DOMException("Test cancelled", "AbortError");
+    const samples = attempts.filter((item) => item.status === "fulfilled").map((item) => item.value);
+    if (!samples.length) throw new Error("no-server");
     const ping = Math.min(...samples);
-    const jitter = samples.length > 1
-      ? samples.slice(1).reduce((sum, value, index) => sum + Math.abs(value - samples[index]), 0) / (samples.length - 1)
-      : 0;
-    return { server, ping, jitter, samples };
+    const jitter = samples.length > 1 ? samples.slice(1).reduce((sum, value, index) => sum + Math.abs(value - samples[index]), 0) / (samples.length - 1) : 0;
+    return { server, ping, jitter, samples, packetLoss: ((4 - samples.length) / 4) * 100 };
   }
 
   async function selectServer(signal, runId) {
@@ -489,9 +494,16 @@
         && typeof server.dlURL === "string"
         && typeof server.ulURL === "string"
         && (server.server.startsWith("https://") || server.server.startsWith("//")));
-      const candidates = eligible
-        .filter((server) => /bangalore|india|singapore|tokyo|tehran|iran|amsterdam/i.test(server.name))
-        .slice(0, MAX_CANDIDATES);
+      const ranked = eligible.map((server) => {
+        const name = server.name.toLowerCase();
+        const score = /bangladesh|dhaka|kolkata|india|bangalore|mumbai|delhi|chennai|hyderabad/i.test(name) ? 0
+          : /singapore|kuala lumpur|jakarta|bangkok|hong kong/i.test(name) ? 1
+          : /tokyo|japan|seoul|taipei/i.test(name) ? 2
+          : /tehran|iran/i.test(name) ? 3 : /amsterdam|europe|london|frankfurt/i.test(name) ? 4 : 5;
+        return { server, score };
+      }).sort((a, b) => a.score - b.score);
+      const asian = ranked.filter((item) => item.score <= 3);
+      const candidates = (asian.length ? asian : ranked).slice(0, MAX_CANDIDATES).map((item) => item.server);
       if (!candidates.length) throw new Error("insecure-server");
       const results = await Promise.all(candidates.map(async (server) => {
         try {
@@ -742,6 +754,7 @@
         upload,
         ping: selected.ping,
         jitter: selected.jitter,
+        packetLoss: selected.packetLoss || 0,
         server: selected.server.name
       };
       currentTest = null;
@@ -750,6 +763,7 @@
       history = history.slice(0, HISTORY_LIMIT);
       persistHistory();
       renderResult(result);
+      renderQuality(result);
       renderHistory();
       elements.testCard.dataset.stage = "complete";
       captionKey = "completed";
@@ -834,6 +848,7 @@
     elements.resultState.classList.add("is-complete");
     elements.resultStateText.textContent = t("completed");
     setGauge(result.download, "complete");
+    renderQuality(result);
   }
 
   function formatDate(date) {
@@ -854,6 +869,7 @@
     elements.emptyHistory.hidden = history.length > 0;
     elements.clearHistory.hidden = history.length === 0;
     elements.historyList.replaceChildren();
+    renderHistoryChart();
     history.forEach((entry) => {
       const item = document.createElement("li");
       item.className = "history-entry";
@@ -891,6 +907,52 @@
       item.append(details, remove);
       elements.historyList.append(item);
     });
+  }
+
+  function renderHistoryChart() {
+    const canvas = elements.historyChart;
+    if (!canvas) return;
+    const width = Math.max(260, canvas.clientWidth || 260), height = 116, ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
+    const ctx = canvas.getContext("2d"); ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.clearRect(0, 0, width, height);
+    const values = history.slice(0, 10).reverse(); if (values.length < 2) return;
+    const max = Math.max(1, ...values.map((entry) => Math.max(entry.download, entry.upload))) * 1.12;
+    [0.25, 0.5, 0.75].forEach((fraction) => { const y = height - 12 - fraction * (height - 24); ctx.beginPath(); ctx.moveTo(8, y); ctx.lineTo(width - 8, y); ctx.strokeStyle = "rgba(160,180,205,.13)"; ctx.stroke(); });
+    const draw = (key, color) => { ctx.beginPath(); values.forEach((entry, index) => { const x = 8 + index * (width - 16) / (values.length - 1), y = height - 12 - (entry[key] / max) * (height - 24); if (!index) ctx.moveTo(x, y); else ctx.lineTo(x, y); }); ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.stroke(); };
+    draw("download", "#52e4d0"); draw("upload", "#78aaff");
+  }
+
+  function qualityFor(result) {
+    let score = 100;
+    score -= Math.min(45, Math.max(0, result.ping - 20) * 0.22);
+    score -= Math.min(25, result.jitter * 0.55);
+    score -= Math.min(30, (result.packetLoss || 0) * 3);
+    if (result.download < 5) score -= 20; else if (result.download < 15) score -= 10;
+    return Math.max(0, Math.round(score));
+  }
+
+  function renderQuality(result) {
+    if (!elements.qualityCard) return;
+    elements.qualityCard.hidden = false;
+    const score = qualityFor(result), key = score >= 85 ? "qualityExcellent" : score >= 65 ? "qualityGood" : score >= 40 ? "qualityFair" : "qualityPoor";
+    elements.qualityScore.textContent = `${score}/100`; elements.qualityLabel.textContent = t(key);
+    elements.packetLoss.textContent = `${number(result.packetLoss || 0, 1)}%`;
+  }
+
+  async function saveResultCard() {
+    if (!currentResult) return;
+    const canvas = document.createElement("canvas"); canvas.width = 1080; canvas.height = 720;
+    const ctx = canvas.getContext("2d"), gradient = ctx.createLinearGradient(0, 0, 1080, 720);
+    gradient.addColorStop(0, "#111c2b"); gradient.addColorStop(1, "#080d16"); ctx.fillStyle = gradient; ctx.fillRect(0, 0, 1080, 720);
+    ctx.strokeStyle = "rgba(82,228,208,.45)"; ctx.lineWidth = 3; ctx.strokeRect(28, 28, 1024, 664);
+    ctx.fillStyle = "#52e4d0"; ctx.font = "700 42px sans-serif"; ctx.fillText("SpeedCheck BD", 72, 105);
+    ctx.fillStyle = "#eef4fb"; ctx.font = "700 34px sans-serif"; ctx.fillText(language === "bn" ? "আপনার ইন্টারনেটের ফলাফল" : "Your internet speed results", 72, 185);
+    const metrics = [[t("download"), currentResult.download.toFixed(2), "Mbps"], [t("upload"), currentResult.upload.toFixed(2), "Mbps"], [t("ping"), currentResult.ping.toFixed(0), "ms"], [t("jitter"), currentResult.jitter.toFixed(1), "ms"]];
+    metrics.forEach((m, i) => { const x = 72 + (i % 2) * 480, y = 300 + Math.floor(i / 2) * 155; ctx.fillStyle = "#172538"; ctx.fillRect(x, y - 55, 430, 120); ctx.fillStyle = "#91a2b8"; ctx.font = "600 24px sans-serif"; ctx.fillText(m[0], x + 24, y - 12); ctx.fillStyle = "#f4f8ff"; ctx.font = "700 48px sans-serif"; ctx.fillText(m[1], x + 24, y + 42); ctx.fillStyle = "#91a2b8"; ctx.font = "22px sans-serif"; ctx.fillText(m[2], x + 300, y + 40); });
+    ctx.fillStyle = "#91a2b8"; ctx.font = "20px sans-serif"; ctx.fillText(`${currentResult.server}  •  ${new Date(currentResult.date).toLocaleString()}`, 72, 650);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png")); if (!blob) return;
+    const url = URL.createObjectURL(blob), link = document.createElement("a"); link.href = url; link.download = "speedcheck-bd-result.png"; link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500); showToast(t("cardSaved"));
   }
 
   function resultText(result) {
@@ -976,6 +1038,7 @@
   elements.cancel.addEventListener("click", cancelTest);
   elements.copy.addEventListener("click", copyResults);
   elements.share.addEventListener("click", shareResults);
+  elements.saveCard.addEventListener("click", saveResultCard);
   elements.historyToggle.addEventListener("click", () => {
     const expanded = elements.historyToggle.getAttribute("aria-expanded") === "true";
     elements.historyToggle.setAttribute("aria-expanded", String(!expanded));
