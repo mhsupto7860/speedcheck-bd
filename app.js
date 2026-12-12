@@ -465,14 +465,34 @@
     return performance.now() - start;
   }
 
+  function median(values) {
+    const sorted = [...values].sort((a, b) => a - b);
+    const middle = Math.floor(sorted.length / 2);
+    return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+  }
+
   async function checkServer(server, signal) {
-    const attempts = await Promise.allSettled(Array.from({ length: 4 }, () => readPing(server, signal)));
+    const samples = [];
+    const probeCount = 5;
+    let failed = 0;
+    for (let index = 0; index < probeCount; index += 1) {
+      if (signal.aborted) throw new DOMException("Test cancelled", "AbortError");
+      try {
+        samples.push(await readPing(server, signal));
+      } catch (error) {
+        if (signal.aborted || error.name === "AbortError") throw error;
+        failed += 1;
+      }
+      if (index < probeCount - 1) {
+        await new Promise((resolve) => window.setTimeout(resolve, 70));
+      }
+    }
     if (signal.aborted) throw new DOMException("Test cancelled", "AbortError");
-    const samples = attempts.filter((item) => item.status === "fulfilled").map((item) => item.value);
-    if (!samples.length) throw new Error("no-server");
-    const ping = Math.min(...samples);
-    const jitter = samples.length > 1 ? samples.slice(1).reduce((sum, value, index) => sum + Math.abs(value - samples[index]), 0) / (samples.length - 1) : 0;
-    return { server, ping, jitter, samples, packetLoss: ((4 - samples.length) / 4) * 100 };
+    if (samples.length < 3) throw new Error("no-server");
+    const ping = median(samples);
+    const differences = samples.slice(1).map((value, index) => Math.abs(value - samples[index]));
+    const jitter = differences.length ? median(differences) : 0;
+    return { server, ping, jitter, samples, packetLoss: (failed / probeCount) * 100 };
   }
 
   async function selectServer(signal, runId) {
@@ -503,40 +523,40 @@
           : /tehran|iran/i.test(name) ? 3 : /amsterdam|europe|london|frankfurt/i.test(name) ? 4 : 5;
         return { server, score };
       }).sort((a, b) => a.score - b.score);
-      // Try Asia first, then fall back to the rest of the public server list.
-      // Work in small batches so a long server list does not create a burst of requests.
-      const asia = ranked.filter((item) => item.score <= 3);
-      const otherRegions = ranked.filter((item) => item.score > 3);
       if (!ranked.length) throw new Error("insecure-server");
 
-      const batches = [];
-      const addBatches = (items) => {
-        for (let index = 0; index < items.length; index += MAX_CANDIDATES) {
-          batches.push(items.slice(index, index + MAX_CANDIDATES));
-        }
-      };
-      addBatches(asia);
-      addBatches(otherRegions);
-
-      for (const batch of batches) {
-        if (runId !== testRunId || signal.aborted) {
-          throw new DOMException("Test cancelled", "AbortError");
-        }
-        const results = await Promise.all(batch.map(async ({ server }) => {
-          try {
-            return await checkServer(server, signal);
-          } catch (error) {
-            if (error.name === "AbortError" && signal.aborted) throw error;
-            return null;
+      // Compare a small, region-balanced sample instead of always accepting
+      // the first responsive Asian batch. Each candidate gets five probes.
+      const groups = Array.from({ length: 6 }, (_, score) => ranked.filter((item) => item.score === score));
+      const candidates = [];
+      for (let round = 0; candidates.length < MAX_CANDIDATES; round += 1) {
+        let added = false;
+        for (const group of groups) {
+          if (group[round] && candidates.length < MAX_CANDIDATES) {
+            candidates.push(group[round].server);
+            added = true;
           }
-        }));
-        if (runId !== testRunId || signal.aborted) {
-          throw new DOMException("Test cancelled", "AbortError");
         }
-        const responsive = results.filter(Boolean).sort((a, b) => a.ping - b.ping);
-        if (responsive.length) return responsive[0];
+        if (!added) break;
       }
-      throw new Error("no-server");
+      if (!candidates.length) throw new Error("no-server");
+
+      const results = await Promise.all(candidates.map(async (server) => {
+        try {
+          return await checkServer(server, signal);
+        } catch (error) {
+          if (error.name === "AbortError" && signal.aborted) throw error;
+          return null;
+        }
+      }));
+      if (runId !== testRunId || signal.aborted) {
+        throw new DOMException("Test cancelled", "AbortError");
+      }
+      const responsive = results.filter(Boolean).sort((a, b) =>
+        a.ping - b.ping || a.packetLoss - b.packetLoss || a.jitter - b.jitter
+      );
+      if (!responsive.length) throw new Error("no-server");
+      return responsive[0];
     } catch (error) {
       if (error.name === "AbortError" && signal.aborted) throw error;
       if (error.name === "TimeoutError") throw error;
