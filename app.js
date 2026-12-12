@@ -263,7 +263,7 @@
   let testRunId = 0;
 
   function t(key, ...args) {
-    const value = messages[language][key];
+    const value = messages[language][key] ?? messages.en[key] ?? key;
     return typeof value === "function" ? value(...args) : value;
   }
 
@@ -293,6 +293,7 @@
       node.textContent = t(node.dataset.i18n);
     });
     elements.language.textContent = language === "bn" ? "EN" : "বাং";
+    if (elements.saveCard) elements.saveCard.setAttribute("aria-label", t("saveCard"));
     elements.language.setAttribute("aria-label", language === "bn" ? "Switch to English" : "বাংলায় পরিবর্তন করুন");
     elements.onlineText.textContent = navigator.onLine ? t("online") : t("offline");
     elements.onlineIndicator.classList.toggle("is-offline", !navigator.onLine);
