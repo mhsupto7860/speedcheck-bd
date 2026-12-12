@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "SpeedCheck BD — Internet Speed Test",
-  "short_name": "SpeedCheck BD",
+  "name": "SpeedCheck BD MH SupTo — Internet Speed Test",
+  "short_name": "SpeedCheck BD MH SupTo",
   "description": "A private, bilingual internet speed test for Bangladesh.",
   "lang": "bn",
   "start_url": "./",
