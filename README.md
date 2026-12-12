@@ -30,7 +30,7 @@ The first online visit caches the app shell. Previously visited pages can open o
 
 ## How the real speed test works
 
-The app retrieves LibreSpeed's public server list (`https://librespeed.org/backend-servers/servers.php`), considers nearby public points (including Bangalore), and selects the lowest-latency HTTPS server that responds to three empty-body ping requests. It then measures received download bytes and uploaded payload bytes over timed requests to that server's documented LibreSpeed endpoints. The browser's measured network timings and transfer counts—not generated values—are displayed and stored.
+The app retrieves LibreSpeed's public server list from the LibreSpeed GitHub repository, filters HTTPS endpoints, and samples up to six candidates across its regional groups. Each candidate receives five sequential empty-body ping probes; the app requires at least three successful probes and selects the lowest median latency, using probe failure rate and jitter as tie-breakers. It then measures received download bytes and uploaded payload bytes over timed requests to that server's documented LibreSpeed endpoints. The browser's measured network timings and transfer counts—not generated values—are displayed and stored.
 
 No IP lookup, telemetry, or result upload is performed. Test history and language preference use localStorage only. The Network Information API is optional and may expose only some connection details; missing values are shown as unavailable.
 
