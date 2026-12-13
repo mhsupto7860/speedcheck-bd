@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Troubleshooting and support
+    url: https://github.com/mhsupto7860/speedcheck-bd/blob/main/SUPPORT.md
+    about: Check common issues and troubleshooting steps before opening an issue.
+  - name: Security vulnerability
+    url: https://github.com/mhsupto7860/speedcheck-bd/blob/main/SECURITY.md
+    about: Read the responsible vulnerability reporting policy.
