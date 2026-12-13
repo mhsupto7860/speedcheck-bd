@@ -120,6 +120,7 @@ Repository checks run automatically on pushes and pull requests to `main`. They 
 - [Contributing guide](CONTRIBUTING.md)
 - [Support and troubleshooting](SUPPORT.md)
 - [Changelog](CHANGELOG.md)
+- [Release process](docs/RELEASE_PROCESS.md)
 
 Contributions, bug reports and focused improvements are welcome. Please read the contributing guide before opening a pull request.
 
