@@ -4,6 +4,8 @@
 
 ### MH SupTo
 
+![SpeedCheck BD repository banner](assets/repository-banner.svg)
+
 **A lightweight, privacy-minded internet speed test for Bangladesh.**
 
 Measure download · upload · ping · jitter — right from your browser.
