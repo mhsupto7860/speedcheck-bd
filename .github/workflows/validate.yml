@@ -18,25 +18,10 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Validate required files
-        shell: bash
-        run: |
-          set -euo pipefail
-          for file in index.html styles.css app.js sw.js manifest.webmanifest icon.svg; do
-            test -s "$file" || { echo "Missing or empty required file: $file"; exit 1; }
-          done
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
 
-      - name: Validate web app manifest JSON
-        run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest', 'utf8')); console.log('Manifest JSON is valid.')"
-
-      - name: Check local runtime references
-        shell: bash
-        run: |
-          set -euo pipefail
-          for file in styles.css app.js manifest.webmanifest icon.svg; do
-            grep -Fq "./$file" index.html || { echo "index.html does not reference ./$file"; exit 1; }
-          done
-          for file in index.html styles.css app.js manifest.webmanifest icon.svg; do
-            grep -Fq "./$file" sw.js || { echo "sw.js does not include ./$file in the app shell"; exit 1; }
-          done
-          echo "Local runtime references are present."
+      - name: Validate static app and PWA assets
+        run: node scripts/validate.mjs
