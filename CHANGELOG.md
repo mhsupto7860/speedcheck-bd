@@ -10,6 +10,8 @@ This project uses a lightweight, human-maintained changelog. Entries describe us
 - Added JavaScript syntax checks to continuous integration.
 - Added user support and troubleshooting guidance.
 - Configured categorized GitHub-generated release notes.
+- Added a documented release process and repository-wide code ownership.
+- Added consistent editor settings and local Markdown link validation.
 - Continued repository documentation and contributor experience improvements.
 
 ## [1.0.0] - 2026-12-13
