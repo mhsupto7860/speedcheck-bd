@@ -100,6 +100,8 @@ More detail: [Architecture](docs/ARCHITECTURE.md) · [Security policy](SECURITY.
 │   └── repository-banner.svg
 ├── docs/
 │   ├── ARCHITECTURE.md
+│   ├── QUALITY_CHECKLIST.md
+│   ├── RELEASE_PROCESS.md
 │   └── TESTING.md
 ├── scripts/
 │   └── validate.mjs
