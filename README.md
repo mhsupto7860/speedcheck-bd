@@ -16,6 +16,7 @@ Measure download · upload · ping · jitter — right from your browser.
 [![GitHub Pages](https://img.shields.io/badge/Deploy-GitHub%20Pages-222?logo=githubpages&logoColor=white)](https://pages.github.com/)
 [![PWA](https://img.shields.io/badge/Progressive-Web%20App-5a0fc8?logo=pwa&logoColor=white)](https://web.dev/learn/pwa/)
 [![Vanilla JS](https://img.shields.io/badge/JavaScript-Vanilla-f7df1e?logo=javascript&logoColor=222)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 [Live app](https://mhsupto7860.github.io/speedcheck-bd/) · [Report a bug](https://github.com/mhsupto7860/speedcheck-bd/issues/new?template=bug_report.yml) · [Request a feature](https://github.com/mhsupto7860/speedcheck-bd/issues/new?template=feature_request.yml)
 
