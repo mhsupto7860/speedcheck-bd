@@ -149,6 +149,8 @@ Bug reports, documentation improvements, accessibility fixes, and carefully scop
 
 ## Support and feedback
 
+Read [SUPPORT.md](SUPPORT.md) for troubleshooting guidance and what to include when reporting a problem.
+
 - **Bug reports / feature requests:** [GitHub Issues](https://github.com/mhsupto7860/speedcheck-bd/issues)
 - **Source code:** [GitHub repository](https://github.com/mhsupto7860/speedcheck-bd)
 - **Live app:** [GitHub Pages](https://mhsupto7860.github.io/speedcheck-bd/)
