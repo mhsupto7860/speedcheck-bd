@@ -94,7 +94,10 @@ More detail: [Architecture](docs/ARCHITECTURE.md) · [Security policy](SECURITY.
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   ├── workflows/
+│   ├── CODEOWNERS
 │   └── pull_request_template.md
+├── assets/
+│   └── repository-banner.svg
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   └── TESTING.md
@@ -119,6 +122,7 @@ More detail: [Architecture](docs/ARCHITECTURE.md) · [Security policy](SECURITY.
 Repository checks run automatically on pushes and pull requests to `main`. They validate JavaScript syntax, required app files, PWA metadata, HTML identifiers and local asset references.
 
 - [Testing guide](docs/TESTING.md)
+- [Quality checklist](docs/QUALITY_CHECKLIST.md)
 - [Contributing guide](CONTRIBUTING.md)
 - [Support and troubleshooting](SUPPORT.md)
 - [Changelog](CHANGELOG.md)
