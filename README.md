@@ -112,6 +112,7 @@ More detail: [Architecture](docs/ARCHITECTURE.md) · [Security policy](SECURITY.
 ├── manifest.webmanifest
 ├── sw.js
 ├── README.md
+├── LICENSE
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
 ├── CODE_OF_CONDUCT.md
@@ -131,6 +132,10 @@ Repository checks run automatically on pushes and pull requests to `main`. They 
 - [Release process](docs/RELEASE_PROCESS.md)
 
 Contributions, bug reports and focused improvements are welcome. Please read the contributing guide before opening a pull request.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE). You may use, copy, modify, merge, publish, distribute, sublicense and/or sell copies of the Software, subject to the license conditions. The software is provided "as is", without warranty.
 
 ## Credits
 
