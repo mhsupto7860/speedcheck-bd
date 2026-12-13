@@ -1,17 +1,32 @@
+<div align="center">
+
 # SpeedCheck BD MH SupTo
 
-<p align="center">
-  <strong>A privacy-first, bilingual internet speed test Progressive Web App.</strong><br>
-  Built for Bangladesh · Bengali and English · Mobile-first · No build step
-</p>
+**A privacy-first, bilingual internet speed test for Bangladesh.**
 
-<p align="center">
-  <a href="https://mhsupto7860.github.io/speedcheck-bd/"><strong>Open Live App</strong></a>
-  ·
-  <a href="https://github.com/mhsupto7860/speedcheck-bd/issues">Report an issue</a>
-</p>
+[![Live Demo](https://img.shields.io/badge/Live-Demo-16a085?style=for-the-badge&logo=googlechrome&logoColor=white)](https://mhsupto7860.github.io/speedcheck-bd/)
+[![Validate](https://github.com/mhsupto7860/speedcheck-bd/actions/workflows/validate.yml/badge.svg)](https://github.com/mhsupto7860/speedcheck-bd/actions/workflows/validate.yml)
+[![GitHub Pages](https://img.shields.io/badge/Hosted%20on-GitHub%20Pages-222222?style=flat&logo=githubpages&logoColor=white)](https://pages.github.com/)
+[![JavaScript](https://img.shields.io/badge/Vanilla-JavaScript-f7df1e?style=flat&logo=javascript&logoColor=222222)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![PWA](https://img.shields.io/badge/Installable-PWA-5a0fc8?style=flat&logo=pwa&logoColor=white)](https://web.dev/learn/pwa/)
+
+[Open the app](https://mhsupto7860.github.io/speedcheck-bd/) · [Report a bug](https://github.com/mhsupto7860/speedcheck-bd/issues/new?template=bug_report.yml) · [Request a feature](https://github.com/mhsupto7860/speedcheck-bd/issues/new?template=feature_request.yml)
+
+</div>
 
 ---
+
+## Table of contents
+
+- [Overview](#overview)
+- [Features](#features)
+- [Getting started](#getting-started)
+- [How measurements work](#how-measurements-work)
+- [Privacy and data](#privacy-and-data)
+- [Limitations](#limitations)
+- [Project structure](#project-structure)
+- [Contributing](#contributing)
+- [Support and feedback](#support-and-feedback)
 
 ## Overview
 
@@ -36,10 +51,6 @@ The interface is Bengali by default and can be switched to English. The app does
 - **Optional connection details:** Shows Network Information API fields when the browser exposes them.
 - **Installable PWA:** Responsive layout, web app manifest, and an offline-cached application shell.
 - **Privacy-minded by design:** No login, advertising, analytics, telemetry, IP lookup, or remote result storage.
-
-## Screenshots
-
-Screenshots are not included yet. Contributions that add current desktop and mobile screenshots are welcome.
 
 ## Getting started
 
