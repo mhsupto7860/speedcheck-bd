@@ -6,8 +6,11 @@ This project uses a lightweight, human-maintained changelog. Entries describe us
 
 ## [Unreleased]
 
-- Repository documentation and contributor guidance improvements.
-- Add lightweight automated repository validation.
+- Expanded automated checks for HTML structure, JavaScript element references, PWA metadata, and cached app-shell assets.
+- Added JavaScript syntax checks to continuous integration.
+- Added user support and troubleshooting guidance.
+- Configured categorized GitHub-generated release notes.
+- Continued repository documentation and contributor experience improvements.
 
 ## [1.0.0] - 2026-12-13
 
