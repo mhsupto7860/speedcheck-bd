@@ -77,5 +77,47 @@ if (!shellMatch) {
 if (!/<svg\b/i.test(icon) || !/<\/svg>/i.test(icon)) fail("App icon does not appear to contain a complete SVG root.");
 else pass("SVG app icon has a root element.");
 
+
+const documentation = [
+  "README.md",
+  "CONTRIBUTING.md",
+  "CODE_OF_CONDUCT.md",
+  "SECURITY.md",
+  "SUPPORT.md",
+  "CHANGELOG.md",
+  "docs/ARCHITECTURE.md",
+  "docs/TESTING.md",
+  "docs/QUALITY_CHECKLIST.md",
+  "docs/RELEASE_PROCESS.md",
+];
+for (const file of documentation) {
+  if (existsSync(resolve(file))) pass("Documentation exists: " + file);
+  else fail("Missing documentation: " + file);
+}
+
+// Check local Markdown links and image references so repository navigation
+// does not silently break when files are moved or renamed.
+const markdownFiles = ["README.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "SECURITY.md", "SUPPORT.md", "CHANGELOG.md", "docs/ARCHITECTURE.md", "docs/TESTING.md", "docs/QUALITY_CHECKLIST.md", "docs/RELEASE_PROCESS.md"];
+let checkedLinks = 0;
+for (const file of markdownFiles) {
+  if (!existsSync(resolve(file))) continue;
+  const source = readFileSync(resolve(file), "utf8");
+  const links = [...source.matchAll(/!?\[[^\]]*\]\(([^)]+)\)/g)];
+  for (const match of links) {
+    let target = match[1].trim().replace(/^<|>$/g, "").split(/[?#]/, 1)[0];
+    if (!target || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(target) || target.startsWith("#")) continue;
+    try {
+      target = decodeURIComponent(target);
+    } catch {
+      fail("Invalid encoded Markdown link in " + file + ": " + match[1]);
+      continue;
+    }
+    checkedLinks++;
+    const resolved = resolve(file.includes("/") ? file.slice(0, file.lastIndexOf("/") + 1) : ".", target);
+    if (!existsSync(resolved)) fail("Broken local Markdown link in " + file + ": " + match[1]);
+  }
+}
+pass("Local Markdown links resolve (" + checkedLinks + " checked).");
+
 if (process.exitCode) console.error("\nRepository validation failed.");
 else console.log("\nRepository validation passed.");
