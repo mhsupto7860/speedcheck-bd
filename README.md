@@ -1,41 +1,150 @@
 # SpeedCheck BD MH SupTo
 
-A mobile-first, Bengali-default internet speed test for Android Chrome and desktop. It is a static Progressive Web App: no login, ads, telemetry, database, or third-party JavaScript.
+<p align="center">
+  <strong>A privacy-first, bilingual internet speed test Progressive Web App.</strong><br>
+  Built for Bangladesh · Bengali and English · Mobile-first · No build step
+</p>
+
+<p align="center">
+  <a href="https://mhsupto7860.github.io/speedcheck-bd/"><strong>Open Live App</strong></a>
+  ·
+  <a href="https://github.com/mhsupto7860/speedcheck-bd/issues">Report an issue</a>
+</p>
+
+---
+
+## Overview
+
+SpeedCheck BD MH SupTo measures internet download speed, upload speed, ping, and jitter from a browser using public LibreSpeed test servers. It is a static Progressive Web App (PWA) that can be hosted on GitHub Pages.
+
+The interface is Bengali by default and can be switched to English. The app does not require an account, backend, database, paid API, or third-party JavaScript library.
+
+> **Measurement note:** Results depend on the selected public test server, routing, server capacity, browser, device, Wi-Fi conditions, and other network activity. This project does not control or certify third-party test servers and does not guarantee that every server is available.
+
+## Live demo
+
+**[https://mhsupto7860.github.io/speedcheck-bd/](https://mhsupto7860.github.io/speedcheck-bd/)**
 
 ## Features
 
-- Bengali and English interface, with the selected language remembered on the device.
-- Actual download and upload throughput plus ping and jitter measurements.
-- A live speedometer, progress states, cancellation, and clear network/server errors.
-- Responsive results, copy/share actions, Network Information API details when the browser provides them, and up to 25 locally saved tests.
-- PWA manifest and an offline-cached app shell. Offline access never enables a test without internet.
+- **Bilingual interface:** Bengali by default, with English available; preference is stored on the device.
+- **Network measurements:** Download, upload, ping, and jitter measured against a selected public LibreSpeed endpoint.
+- **Server selection:** Checks a balanced sample of public HTTPS servers and compares repeated latency probes before selecting a candidate.
+- **Live feedback:** Speedometer, progress updates, cancellation, and readable network/server error states.
+- **Result tools:** Copy, native share where supported, and export a result card as PNG.
+- **Local history:** Keeps up to 25 recent tests on the current browser/device, with a history chart and delete controls.
+- **Optional connection details:** Shows Network Information API fields when the browser exposes them.
+- **Installable PWA:** Responsive layout, web app manifest, and an offline-cached application shell.
+- **Privacy-minded by design:** No login, advertising, analytics, telemetry, IP lookup, or remote result storage.
 
-## GitHub Pages deployment
+## Screenshots
 
-1. Push this repository to GitHub.
-2. Open **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**.
-4. Choose the `main` branch and `/ (root)`, then save.
-5. Wait for the Pages deployment to finish. Open the published HTTPS URL shown in Pages.
+Screenshots are not included yet. Contributions that add current desktop and mobile screenshots are welcome.
 
-The app uses relative paths and does not require a build step, server-side code, or a root-domain site. The service worker is scoped to the repository's project-site path.
+## Getting started
 
-## Install on Android
+### Run locally
 
-1. Open the published HTTPS site in Chrome.
-2. Open Chrome's menu and choose **Install app** or **Add to Home screen**.
-3. Confirm. Launch SpeedCheck BD MH SupTo from the home screen for its standalone app view.
+No package manager, build process, or server-side runtime is required.
 
-The first online visit caches the app shell. Previously visited pages can open offline, but every speed test requires an internet connection.
+1. Clone or download this repository.
+2. Serve the project directory over localhost (recommended for service-worker testing).
+3. Open the local URL in a modern browser.
 
-## How the real speed test works
+For example, if Python is installed:
 
-The app retrieves LibreSpeed's public server list from the LibreSpeed GitHub repository, filters HTTPS endpoints, and samples up to six candidates across its regional groups. Each candidate receives five sequential empty-body ping probes; the app requires at least three successful probes and selects the lowest median latency, using probe failure rate and jitter as tie-breakers. It then measures received download bytes and uploaded payload bytes over timed requests to that server's documented LibreSpeed endpoints. The browser's measured network timings and transfer counts—not generated values—are displayed and stored.
+```bash
+python -m http.server 8000
+```
 
-No IP lookup, telemetry, or result upload is performed. Test history and language preference use localStorage only. The Network Information API is optional and may expose only some connection details; missing values are shown as unavailable.
+Then open [http://localhost:8000](http://localhost:8000).
 
-## Server and browser limitations
+> Opening `index.html` directly with a `file://` URL may prevent service workers and some browser APIs from working. Use localhost or HTTPS.
 
-The app only considers HTTPS endpoints published in LibreSpeed's official public server list. Those servers are independently operated, can change availability or policy, and may impose their own capacity limits. This app checks the public list and each selected server's latency at runtime, but download/upload support and browser CORS policy can still fail; in that case it reports an error instead of presenting a result. Use on a stable connection for more representative results. VPNs, Wi-Fi signal, other network activity, device performance, and browser throttling affect measurements.
+### Deploy with GitHub Pages
 
-GitHub Pages does not host a speed-test backend. A browser cannot measure raw link capacity without transferring data to a remote server; this app uses the listed public LibreSpeed endpoints over HTTPS. Public server support and availability cannot be guaranteed by this project.
+1. Open the repository's **Settings → Pages**.
+2. Under **Build and deployment**, select **Deploy from a branch**.
+3. Choose the `main` branch and the `/(root)` folder.
+4. Save and wait for GitHub Pages to publish the site.
+5. Open the HTTPS URL shown in the Pages settings.
+
+The project uses relative asset paths and is designed for a GitHub Pages project site. No build step or backend deployment is needed.
+
+### Install on Android
+
+1. Open the live HTTPS site in Chrome.
+2. Open Chrome's menu and select **Install app** or **Add to Home screen** (wording varies by version).
+3. Confirm and launch it from the home screen.
+
+The app shell can open after it has been cached, but a speed test always requires an active internet connection.
+
+## How measurements work
+
+1. The app retrieves the public server list maintained by the LibreSpeed project.
+2. It filters for HTTPS endpoints and samples up to six candidates across regional groups.
+3. Each candidate receives five sequential latency probes. A candidate needs at least three successful probes.
+4. The app compares median latency, probe-failure rate, and jitter to choose a server.
+5. Timed download and upload requests measure transferred bytes and elapsed time against that server.
+6. Results are displayed and saved locally in the current browser.
+
+The displayed quality score is an application-defined heuristic, not an ISP rating, regulatory benchmark, or standardized quality certification. The displayed failed-probe percentage is based on the app's server-selection probes; it is **not** a measurement of ICMP packet loss.
+
+## Privacy and data
+
+- Test history and language preference are stored in browser `localStorage` on the current device.
+- Results are not sent to a project-owned server or account.
+- Clearing browser site data may remove locally stored history and preferences.
+- The browser may communicate with the selected third-party LibreSpeed server to perform measurements.
+- The Network Information API is optional and may be unavailable or expose only partial information.
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for implementation boundaries and [SECURITY.md](SECURITY.md) for vulnerability reporting guidance.
+
+## Limitations
+
+- Public LibreSpeed servers are independently operated. Their availability, capacity, CORS configuration, and test endpoint behavior can change.
+- The project cannot guarantee a suitable server in every country, network, or browser.
+- VPNs, routing, Wi-Fi signal quality, device load, browser throttling, and other traffic can affect results.
+- GitHub Pages serves the app; it is not the speed-test measurement backend.
+- Offline mode only makes the cached app shell available. It cannot run a speed test offline.
+- Real-world performance should be checked on the target device and network; automated repository checks do not replace device testing.
+
+## Project structure
+
+```text
+.
+├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   ├── workflows/
+│   └── pull_request_template.md
+├── docs/
+│   ├── ARCHITECTURE.md
+│   └── TESTING.md
+├── app.js
+├── icon.svg
+├── index.html
+├── manifest.webmanifest
+├── styles.css
+├── sw.js
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── SECURITY.md
+└── README.md
+```
+
+## Contributing
+
+Bug reports, documentation improvements, accessibility fixes, and carefully scoped enhancements are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request.
+
+## Support and feedback
+
+- **Bug reports / feature requests:** [GitHub Issues](https://github.com/mhsupto7860/speedcheck-bd/issues)
+- **Source code:** [GitHub repository](https://github.com/mhsupto7860/speedcheck-bd)
+- **Live app:** [GitHub Pages](https://mhsupto7860.github.io/speedcheck-bd/)
+
+## Credits
+
+- Speed-test server discovery and measurement endpoints are provided by independently operated servers listed by the [LibreSpeed project](https://github.com/librespeed/speedtest).
+- Hosting is provided by [GitHub Pages](https://pages.github.com/).
+
+Third-party services and servers remain subject to their own terms, availability, and policies.
