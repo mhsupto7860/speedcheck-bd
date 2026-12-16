@@ -60,6 +60,37 @@ jobs:
             node --check diagnostics/app.js
           fi
 
+      - name: Run a real browser smoke test
+        shell: bash
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          node <<'NODE' | tee diagnostics/browser.txt
+          const { chromium } = require("playwright");
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const page = await browser.newPage();
+            const errors = [];
+            page.on("pageerror", error => errors.push("PAGE_ERROR: " + error.message));
+            page.on("console", message => {
+              if (message.type() === "error") errors.push("CONSOLE_ERROR: " + message.text());
+            });
+            page.on("requestfailed", request => errors.push("REQUEST_FAILED: " + request.url() + " :: " + request.failure()?.errorText));
+            const response = await page.goto("https://mhsupto7860.github.io/speedcheck-bd/", { waitUntil: "networkidle", timeout: 60000 });
+            await page.waitForTimeout(1500);
+            console.log("BROWSER_HTTP=" + response.status());
+            console.log("PAGE_TITLE=" + await page.title());
+            console.log("BODY_TEXT_LENGTH=" + (await page.locator("body").innerText()).length);
+            console.log("APP_SHELL_VISIBLE=" + await page.locator(".app-shell").isVisible());
+            console.log("START_BUTTON_VISIBLE=" + await page.locator("#startButton").isVisible());
+            console.log("START_BUTTON_TEXT=" + await page.locator("#startButton").innerText());
+            console.log("ERROR_COUNT=" + errors.length);
+            errors.forEach(error => console.log(error));
+            await page.screenshot({ path: "diagnostics/browser.png", fullPage: true });
+            await browser.close();
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
+
       - name: Upload diagnostic report
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
