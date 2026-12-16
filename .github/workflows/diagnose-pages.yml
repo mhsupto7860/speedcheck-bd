@@ -1,0 +1,68 @@
+name: Diagnose live Pages site
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: diagnose-pages
+  cancel-in-progress: true
+
+jobs:
+  diagnose:
+    name: Inspect published site response
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Check repository source
+        run: |
+          node --check app.js
+          node --check scripts/validate.mjs
+          node scripts/validate.mjs
+
+      - name: Probe the live GitHub Pages site
+        shell: bash
+        run: |
+          set -u
+          mkdir -p diagnostics
+          BASE="https://mhsupto7860.github.io/speedcheck-bd"
+          curl -sS -L --max-time 30 -D diagnostics/home-headers.txt -o diagnostics/home.html -w "HOME_HTTP=%{http_code}\nHOME_TYPE=%{content_type}\nHOME_URL=%{url_effective}\n" "$BASE/" | tee diagnostics/summary.txt
+
+          for asset in app.js styles.css sw.js manifest.webmanifest icon.svg; do
+            code=$(curl -sS -L --max-time 30 -o "diagnostics/$asset" -w "%{http_code}" "$BASE/$asset" || true)
+            printf "%s_HTTP=%s\n" "$asset" "$code" | tee -a diagnostics/summary.txt
+          done
+
+          {
+            echo
+            echo "=== HTML asset references ==="
+            grep -Eo '(src|href)="[^"]+"' diagnostics/home.html | head -40 || true
+            echo
+            echo "=== Downloaded file sizes ==="
+            wc -c diagnostics/home.html diagnostics/app.js diagnostics/styles.css diagnostics/sw.js diagnostics/manifest.webmanifest diagnostics/icon.svg
+          } | tee -a diagnostics/summary.txt
+
+          if grep -q '<title>SpeedCheck BD' diagnostics/home.html; then
+            echo "EXPECTED_TITLE=present" | tee -a diagnostics/summary.txt
+          else
+            echo "EXPECTED_TITLE=missing" | tee -a diagnostics/summary.txt
+          fi
+
+          if [ -s diagnostics/app.js ]; then
+            node --check diagnostics/app.js
+          fi
+
+      - name: Upload diagnostic report
+        uses: actions/upload-artifact@0b7f8abb1508181956e8e162db84b466c27e18ce # v4.4.3
+        if: always()
+        with:
+          name: live-pages-diagnostics
+          path: diagnostics/
+          if-no-files-found: warn
+          retention-days: 7
