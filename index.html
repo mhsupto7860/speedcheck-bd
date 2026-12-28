@@ -41,6 +41,21 @@
               </div>
               <span class="secure-badge"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5.3a3.5 3.5 0 0 1 7 0V7M3.3 7h9.4v6.2H3.3z" /></svg><span data-i18n="secure"></span></span>
             </div>
+            <div class="test-options">
+              <label class="test-option">
+                <span data-i18n="serverChoice"></span>
+                <select id="serverSelect" aria-label="Test server">
+                  <option value="auto" data-i18n="autoServer">Auto · Fastest server</option>
+                </select>
+              </label>
+              <label class="test-option">
+                <span data-i18n="testModeLabel"></span>
+                <select id="testMode" aria-label="Test mode">
+                  <option value="quick" data-i18n="quickMode">Quick · 4 seconds</option>
+                  <option value="accurate" data-i18n="accurateMode">Accurate · 10 seconds</option>
+                </select>
+              </label>
+            </div>
 
             <div class="gauge-wrap" aria-label="Speedometer">
               <svg class="gauge" viewBox="0 0 260 260" role="img" aria-labelledby="gaugeTitle gaugeDesc">
