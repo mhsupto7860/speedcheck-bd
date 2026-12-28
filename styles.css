@@ -70,6 +70,13 @@ h1, h2, p { margin: 0; }
 .secure-badge { display: inline-flex; align-items: center; gap: 5px; padding: 6px 8px; border: 1px solid rgba(82, 228, 208, .13); border-radius: 99px; background: rgba(82, 228, 208, .045); color: #a0dbd4; font-size: 9px; font-weight: 680; }
 .secure-badge svg, .privacy-note svg { width: 13px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 
+.test-options { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 11px; margin-top: 17px; }
+.test-option { display: flex; min-width: 0; flex-direction: column; gap: 6px; color: #8290a3; font-size: 9px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; text-align: left; }
+.test-option select { width: 100%; min-width: 0; height: 39px; padding: 0 31px 0 11px; border: 1px solid var(--border-bright); border-radius: 10px; appearance: none; background-color: rgba(255,255,255,.045); background-image: linear-gradient(45deg, transparent 50%, #8d9caf 50%); background-position: calc(100% - 15px) 16px; background-size: 5px 5px; background-repeat: no-repeat; color: #dbe5f1; font-family: inherit; font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; cursor: pointer; }
+.test-option select:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.test-option select:disabled { opacity: .55; cursor: not-allowed; }
+.test-option option { color: #f3f6fc; background: #121824; }
+
 .gauge-wrap { position: relative; width: min(100%, 310px); aspect-ratio: 1; margin: -1px auto -4px; display: grid; place-items: center; }
 .gauge { width: 100%; height: 100%; overflow: visible; }
 .gauge-halo { fill: rgba(82, 228, 208, .015); stroke: rgba(82, 228, 208, .045); stroke-width: 1; }
@@ -209,6 +216,7 @@ h1, h2, p { margin: 0; }
 }
 
 @media (max-width: 380px) {
+  .test-options { grid-template-columns: 1fr; gap: 9px; margin-top: 14px; }
   .app-shell { width: calc(100% - 24px); }
   .online-pill { font-size: 0; }
   .online-pill .status-dot { width: 7px; height: 7px; }
