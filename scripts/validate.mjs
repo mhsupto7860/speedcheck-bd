@@ -15,7 +15,7 @@ const read = (file) => {
   return readFileSync(path, "utf8");
 };
 
-const required = ["index.html", "styles.css", "app.js", "sw.js", "manifest.webmanifest", "icon.svg"];
+const required = ["index.html", "styles.css", "app.js", "sw.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
 for (const file of required) {
   if (read(file)) pass("Required file exists: " + file);
 }
@@ -32,7 +32,11 @@ try {
   } else if (!Array.isArray(manifest.icons) || manifest.icons.length === 0) {
     fail("Manifest must declare at least one app icon.");
   } else {
-    pass("Manifest JSON and required PWA fields are valid.");
+    const iconFiles = manifest.icons.map((icon) => icon && typeof icon.src === "string" ? icon.src.replace(/^\\.\\//, "") : "");
+    if (iconFiles.some((file) => !file)) fail("Every manifest icon must declare a local src path.");
+    else if (iconFiles.some((file) => !existsSync(resolve(file)))) fail("A manifest icon file is missing from the repository.");
+    else if (!manifest.icons.some((icon) => icon.sizes === "192x192") || !manifest.icons.some((icon) => icon.sizes === "512x512")) fail("Manifest must include 192px and 512px app icons.");
+    else pass("Manifest JSON and install icon references are valid.");
   }
 } catch (error) {
   fail("Manifest JSON is invalid: " + error.message);
