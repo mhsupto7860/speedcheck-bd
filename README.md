@@ -38,9 +38,10 @@ Measure download · upload · ping · jitter — right from your browser.
 ## What it does
 
 - **Internet measurements** — download speed, upload speed, ping and jitter.
-- **Server selection** — discovers public HTTPS LibreSpeed servers and probes candidates before choosing one.
+- **Server selection** — automatically compares regional HTTPS LibreSpeed candidates, or lets you choose a listed server manually.
+- **Two test modes** — Quick uses 4-second download/upload windows and five latency probes; Accurate uses 10-second windows and seven probes. Preferences stay on this device.
 - **Clear test feedback** — live progress, speedometer, cancellation and useful error states.
-- **Test history** — stores up to 25 recent results locally on the current browser/device.
+- **Test history** — stores up to 25 recent results, including selected server and test mode, locally on the current browser/device.
 - **Share and export** — copy results, use native sharing where supported, or export a result card as PNG.
 - **Bilingual experience** — Bengali by default, with English available.
 - **Installable and offline-ready shell** — the app interface can be cached; running a test still needs internet access.
@@ -71,11 +72,11 @@ Open [http://localhost:8000](http://localhost:8000). Use localhost or HTTPS for 
 ## How the test works
 
 1. Retrieves the public server list maintained by the LibreSpeed project.
-2. Filters HTTPS endpoints and samples up to six candidates across regional groups.
-3. Runs five sequential latency probes per candidate; at least three must succeed.
-4. Compares median latency, probe-failure rate and jitter to select a candidate.
-5. Measures download and upload transfer rates against the selected server.
-6. Displays the result and stores it in local browser history.
+2. Filters HTTPS endpoints and samples up to six candidates across regional groups. You can also choose one server manually.
+3. Runs five latency probes per candidate in Quick mode, or seven in Accurate mode; at least three must succeed.
+4. Auto mode compares median latency, probe-failure rate and jitter across the sampled candidates.
+5. Measures download and upload transfer rates using 4-second (Quick) or 10-second (Accurate) windows.
+6. Displays the result and stores the selected server and test mode in local browser history.
 
 > **Please read:** Results vary with server capacity, routing, ISP, Wi-Fi, device load, browser and other network activity. Public test servers are independently operated and may be unavailable. The quality score is an app-defined heuristic, not an ISP rating or certified benchmark. Probe-failure percentage is not ICMP packet loss.
 
