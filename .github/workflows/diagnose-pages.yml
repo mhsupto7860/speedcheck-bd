@@ -36,7 +36,7 @@ jobs:
           BASE="https://mhsupto7860.github.io/speedcheck-bd"
           curl -sS -L --max-time 30 -D diagnostics/home-headers.txt -o diagnostics/home.html -w "HOME_HTTP=%{http_code}\nHOME_TYPE=%{content_type}\nHOME_URL=%{url_effective}\n" "$BASE/" | tee diagnostics/summary.txt
 
-          for asset in app.js styles.css sw.js manifest.webmanifest icon.svg; do
+          for asset in app.js styles.css sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png; do
             code=$(curl -sS -L --max-time 30 -o "diagnostics/$asset" -w "%{http_code}" "$BASE/$asset" || true)
             printf "%s_HTTP=%s\n" "$asset" "$code" | tee -a diagnostics/summary.txt
           done
@@ -47,7 +47,7 @@ jobs:
             grep -Eo '(src|href)="[^"]+"' diagnostics/home.html | head -40 || true
             echo
             echo "=== Downloaded file sizes ==="
-            wc -c diagnostics/home.html diagnostics/app.js diagnostics/styles.css diagnostics/sw.js diagnostics/manifest.webmanifest diagnostics/icon.svg
+            wc -c diagnostics/home.html diagnostics/app.js diagnostics/styles.css diagnostics/sw.js diagnostics/manifest.webmanifest diagnostics/icon.svg diagnostics/icon-192.png diagnostics/icon-512.png
           } | tee -a diagnostics/summary.txt
 
           if grep -q '<title>SpeedCheck BD' diagnostics/home.html; then
@@ -69,7 +69,7 @@ jobs:
           const { chromium } = require("playwright");
           (async () => {
             const browser = await chromium.launch({ headless: true });
-            const page = await browser.newPage();
+            const page = await browser.newPage({ viewport: { width: 360, height: 800 }, isMobile: true, deviceScaleFactor: 2 });
             const errors = [];
             page.on("pageerror", error => errors.push("PAGE_ERROR: " + error.message));
             page.on("console", message => {
@@ -77,17 +77,50 @@ jobs:
             });
             page.on("requestfailed", request => errors.push("REQUEST_FAILED: " + request.url() + " :: " + request.failure()?.errorText));
             const response = await page.goto("https://mhsupto7860.github.io/speedcheck-bd/", { waitUntil: "networkidle", timeout: 60000 });
-            await page.waitForTimeout(1500);
+            await page.waitForTimeout(1200);
+            const initialMode = await page.locator("#testMode").inputValue();
+            await page.locator("#testMode").selectOption("accurate");
+            const modeSaved = await page.evaluate(() => localStorage.getItem("speedcheck-bd-test-mode") === "accurate");
+            await page.locator("#testMode").selectOption(initialMode);
+            await page.locator("#languageToggle").click();
+            const englishWorks = await page.locator("html").getAttribute("lang") === "en";
+            await page.locator("#languageToggle").click();
+            const bengaliWorks = await page.locator("html").getAttribute("lang") === "bn";
+            const layout = await page.evaluate(() => ({
+              stylesheetLoaded: [...document.styleSheets].some(sheet => sheet.href && sheet.href.includes("styles.css")),
+              cardBackground: getComputedStyle(document.querySelector(".test-card")).backgroundImage,
+              bodyBackground: getComputedStyle(document.body).backgroundImage,
+              horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+              serverOptions: document.querySelectorAll("#serverSelect option").length,
+              testModeOptions: document.querySelectorAll("#testMode option").length,
+              appIcon192: document.querySelector('link[rel="apple-touch-icon"]')?.getAttribute("href") || "missing"
+            }));
             console.log("BROWSER_HTTP=" + response.status());
             console.log("PAGE_TITLE=" + await page.title());
             console.log("BODY_TEXT_LENGTH=" + (await page.locator("body").innerText()).length);
             console.log("APP_SHELL_VISIBLE=" + await page.locator(".app-shell").isVisible());
             console.log("START_BUTTON_VISIBLE=" + await page.locator("#startButton").isVisible());
-            console.log("START_BUTTON_TEXT=" + await page.locator("#startButton").innerText());
+            console.log("STYLESHEET_LOADED=" + layout.stylesheetLoaded);
+            console.log("CARD_BACKGROUND=" + layout.cardBackground);
+            console.log("BODY_BACKGROUND=" + layout.bodyBackground);
+            console.log("MOBILE_HORIZONTAL_OVERFLOW=" + layout.horizontalOverflow);
+            console.log("SERVER_OPTIONS=" + layout.serverOptions);
+            console.log("TEST_MODE_OPTIONS=" + layout.testModeOptions);
+            console.log("TEST_MODE_PERSISTENCE=" + modeSaved);
+            console.log("ENGLISH_TOGGLE=" + englishWorks);
+            console.log("BENGALI_TOGGLE=" + bengaliWorks);
+            console.log("APPLE_TOUCH_ICON=" + layout.appIcon192);
             console.log("ERROR_COUNT=" + errors.length);
             errors.forEach(error => console.log(error));
-            await page.screenshot({ path: "diagnostics/browser.png", fullPage: true });
+            await page.screenshot({ path: "diagnostics/browser-mobile.png", fullPage: true });
+            await page.setViewportSize({ width: 320, height: 720 });
+            await page.waitForTimeout(200);
+            const smallOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+            console.log("SMALL_MOBILE_OVERFLOW=" + smallOverflow);
             await browser.close();
+            if (response.status() !== 200 || !layout.stylesheetLoaded || !englishWorks || !bengaliWorks || !modeSaved || layout.testModeOptions !== 2 || layout.horizontalOverflow || smallOverflow) {
+              throw new Error("Mobile browser smoke test failed.");
+            }
           })().catch(error => { console.error(error); process.exit(1); });
           NODE
 
