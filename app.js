@@ -24,7 +24,7 @@
       yourConnection: "আপনার সংযোগ",
       serverSearching: "নিকটতম সার্ভার খোঁজা হচ্ছে",
       serverChoice: "টেস্ট সার্ভার",
-      autoServer: "অটো · দ্রুততম সার্ভার",
+      autoServer: "অটো · কম পিং",
       testModeLabel: "টেস্টের ধরন",
       quickMode: "কুইক · ৪ সেকেন্ড",
       accurateMode: "অ্যাকিউরেট · ১০ সেকেন্ড",
@@ -121,7 +121,7 @@
       yourConnection: "YOUR CONNECTION",
       serverSearching: "Finding the nearest server",
       serverChoice: "TEST SERVER",
-      autoServer: "Auto · Fastest server",
+      autoServer: "Auto · Lowest ping",
       testModeLabel: "TEST MODE",
       quickMode: "Quick · 4 seconds",
       accurateMode: "Accurate · 10 seconds",
@@ -493,6 +493,16 @@
     }
   }
 
+  function serverRegionScore(serverName) {
+    const name = String(serverName).toLowerCase();
+    if (/bangladesh|dhaka|kolkata|india|bangalore|mumbai|delhi|chennai|hyderabad/.test(name)) return 0;
+    if (/singapore|kuala lumpur|jakarta|bangkok|hong kong/.test(name)) return 1;
+    if (/tokyo|japan|seoul|taipei/.test(name)) return 2;
+    if (/tehran|iran/.test(name)) return 3;
+    if (/amsterdam|europe|london|frankfurt/.test(name)) return 4;
+    return 5;
+  }
+
   async function loadServerCatalog() {
     if (!navigator.onLine || serverCatalog.length) return;
     try {
@@ -511,7 +521,9 @@
         && typeof server.pingURL === "string"
         && typeof server.dlURL === "string"
         && typeof server.ulURL === "string"
-        && (server.server.startsWith("https://") || server.server.startsWith("//")));
+        && (server.server.startsWith("https://") || server.server.startsWith("//")))
+        .sort((a, b) => serverRegionScore(a.name) - serverRegionScore(b.name) || a.name.localeCompare(b.name))
+        .slice(0, 60);
       const fragment = document.createDocumentFragment();
       const automatic = document.createElement("option");
       automatic.value = "auto";
@@ -606,14 +618,8 @@
         && typeof server.dlURL === "string"
         && typeof server.ulURL === "string"
         && (server.server.startsWith("https://") || server.server.startsWith("//")));
-      const ranked = eligible.map((server) => {
-        const name = server.name.toLowerCase();
-        const score = /bangladesh|dhaka|kolkata|india|bangalore|mumbai|delhi|chennai|hyderabad/i.test(name) ? 0
-          : /singapore|kuala lumpur|jakarta|bangkok|hong kong/i.test(name) ? 1
-          : /tokyo|japan|seoul|taipei/i.test(name) ? 2
-          : /tehran|iran/i.test(name) ? 3 : /amsterdam|europe|london|frankfurt/i.test(name) ? 4 : 5;
-        return { server, score };
-      }).sort((a, b) => a.score - b.score);
+      const ranked = eligible.map((server) => ({ server, score: serverRegionScore(server.name) }))
+        .sort((a, b) => a.score - b.score || a.server.name.localeCompare(b.server.name));
       if (!ranked.length) throw new Error("insecure-server");
 
       // Compare a small, region-balanced sample instead of always accepting
@@ -891,7 +897,8 @@
         ping: selected.ping,
         jitter: selected.jitter,
         packetLoss: selected.packetLoss || 0,
-        server: selected.server.name
+        server: selected.server.name,
+        mode: currentTest.mode
       };
       currentTest = null;
       currentResult = result;
