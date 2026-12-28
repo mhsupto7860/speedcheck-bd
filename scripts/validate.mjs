@@ -32,7 +32,7 @@ try {
   } else if (!Array.isArray(manifest.icons) || manifest.icons.length === 0) {
     fail("Manifest must declare at least one app icon.");
   } else {
-    const iconFiles = manifest.icons.map((icon) => icon && typeof icon.src === "string" ? icon.src.replace(/^\\.\\//, "") : "");
+    const iconFiles = manifest.icons.map((icon) => icon && typeof icon.src === "string" ? (icon.src.startsWith("./") ? icon.src.slice(2) : icon.src) : "");
     if (iconFiles.some((file) => !file)) fail("Every manifest icon must declare a local src path.");
     else if (iconFiles.some((file) => !existsSync(resolve(file)))) fail("A manifest icon file is missing from the repository.");
     else if (!manifest.icons.some((icon) => icon.sizes === "192x192") || !manifest.icons.some((icon) => icon.sizes === "512x512")) fail("Manifest must include 192px and 512px app icons.");
