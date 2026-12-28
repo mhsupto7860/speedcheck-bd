@@ -6,9 +6,13 @@
 "https://raw.githubusercontent.com/librespeed/speedtest/master/server-list.json";
   const HISTORY_KEY = "speedcheck-bd-history-v1";
   const LANGUAGE_KEY = "speedcheck-bd-language";
+  const SERVER_PREFERENCE_KEY = "speedcheck-bd-server";
+  const TEST_MODE_KEY = "speedcheck-bd-test-mode";
   const HISTORY_LIMIT = 25;
-  const TEST_DURATION = 7000;
-  const UPLOAD_DURATION = 7000;
+  const TEST_MODES = {
+    quick: { duration: 4000, probes: 5 },
+    accurate: { duration: 10000, probes: 7 }
+  };
   const MAX_PING_MS = 2600;
   const MAX_CANDIDATES = 6;
 
@@ -19,6 +23,11 @@
       subtitle: "আপনার সংযোগের ডাউনলোড, আপলোড ও লেটেন্সি নির্ভুলভাবে মাপুন।",
       yourConnection: "আপনার সংযোগ",
       serverSearching: "নিকটতম সার্ভার খোঁজা হচ্ছে",
+      serverChoice: "টেস্ট সার্ভার",
+      autoServer: "অটো · দ্রুততম সার্ভার",
+      testModeLabel: "টেস্টের ধরন",
+      quickMode: "কুইক · ৪ সেকেন্ড",
+      accurateMode: "অ্যাকিউরেট · ১০ সেকেন্ড",
       secure: "নিরাপদ সংযোগ",
       gaugeTitle: "ইন্টারনেট স্পিডোমিটার",
       gaugeDesc: "পরীক্ষার সময় প্রকৃত নেটওয়ার্ক গতির তাৎক্ষণিক রিডিং",
@@ -111,6 +120,11 @@
       subtitle: "Measure your connection's download, upload and latency accurately.",
       yourConnection: "YOUR CONNECTION",
       serverSearching: "Finding the nearest server",
+      serverChoice: "TEST SERVER",
+      autoServer: "Auto · Fastest server",
+      testModeLabel: "TEST MODE",
+      quickMode: "Quick · 4 seconds",
+      accurateMode: "Accurate · 10 seconds",
       secure: "Secure connection",
       gaugeTitle: "Internet speedometer",
       gaugeDesc: "Live reading of actual network speed during the test",
@@ -206,6 +220,8 @@
     onlineText: $("#onlineText"),
     testCard: $("#testCard"),
     serverLabel: $("#serverLabel"),
+    serverSelect: $("#serverSelect"),
+    testMode: $("#testMode"),
     gaugeValue: $("#gaugeValue"),
     gaugeUnit: $("#gaugeUnit"),
     gaugeCaption: $("#gaugeCaption"),
@@ -251,6 +267,9 @@
   };
 
   let language = getSavedLanguage();
+  let testMode = getSavedTestMode();
+  let serverPreference = getSavedServerPreference();
+  let serverCatalog = [];
   let history = loadHistory();
   let currentResult = null;
   let currentTest = null;
@@ -274,6 +293,26 @@
       console.warn("Could not read the saved language.", error);
       return "bn";
     }
+  }
+
+  function getSavedTestMode() {
+    try {
+      return localStorage.getItem(TEST_MODE_KEY) === "accurate" ? "accurate" : "quick";
+    } catch (error) {
+      return "quick";
+    }
+  }
+
+  function getSavedServerPreference() {
+    try {
+      return localStorage.getItem(SERVER_PREFERENCE_KEY) || "auto";
+    } catch (error) {
+      return "auto";
+    }
+  }
+
+  function serverKey(server) {
+    return `${server.server}|${server.pingURL}`;
   }
 
   function number(value, digits = 2) {
@@ -454,6 +493,53 @@
     }
   }
 
+  async function loadServerCatalog() {
+    if (!navigator.onLine || serverCatalog.length) return;
+    try {
+      const list = await fetchWithTimeout(SERVER_LIST_URL, {
+        method: "GET",
+        mode: "cors",
+        headers: { Accept: "application/json" }
+      }, 8000, async (response) => {
+        if (!response.ok) throw new Error("server-list");
+        return response.json();
+      });
+      if (!Array.isArray(list)) throw new Error("server-list");
+      serverCatalog = list.filter((server) => server
+        && typeof server.name === "string"
+        && typeof server.server === "string"
+        && typeof server.pingURL === "string"
+        && typeof server.dlURL === "string"
+        && typeof server.ulURL === "string"
+        && (server.server.startsWith("https://") || server.server.startsWith("//")));
+      const fragment = document.createDocumentFragment();
+      const automatic = document.createElement("option");
+      automatic.value = "auto";
+      automatic.textContent = t("autoServer");
+      fragment.append(automatic);
+      serverCatalog.slice(0, 60).forEach((server, index) => {
+        const option = document.createElement("option");
+        option.value = String(index);
+        option.textContent = server.name;
+        fragment.append(option);
+      });
+      elements.serverSelect.replaceChildren(fragment);
+      const savedIndex = serverPreference === "auto"
+        ? -1
+        : serverCatalog.findIndex((server) => serverKey(server) === serverPreference);
+      elements.serverSelect.value = savedIndex >= 0 ? String(savedIndex) : "auto";
+      if (savedIndex < 0 && serverPreference !== "auto") {
+        serverPreference = "auto";
+        try { localStorage.setItem(SERVER_PREFERENCE_KEY, "auto"); } catch { /* Storage is optional. */ }
+      }
+      elements.serverSelect.disabled = serverCatalog.length === 0;
+    } catch (error) {
+      // Keep Auto available even if the public directory is temporarily unavailable.
+      console.info("Test server choices could not be preloaded.", error);
+      elements.serverSelect.disabled = false;
+    }
+  }
+
   async function readPing(server, signal) {
     const url = addRandomQuery(endpoint(server, server.pingURL));
     const start = performance.now();
@@ -471,9 +557,9 @@
     return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
   }
 
-  async function checkServer(server, signal) {
+  async function checkServer(server, signal, mode = testMode) {
     const samples = [];
-    const probeCount = 5;
+    const probeCount = TEST_MODES[mode]?.probes || TEST_MODES.quick.probes;
     let failed = 0;
     for (let index = 0; index < probeCount; index += 1) {
       if (signal.aborted) throw new DOMException("Test cancelled", "AbortError");
@@ -495,8 +581,13 @@
     return { server, ping, jitter, samples, packetLoss: (failed / probeCount) * 100 };
   }
 
-  async function selectServer(signal, runId) {
+  async function selectServer(signal, runId, preferredServer = null, mode = testMode) {
     if (!navigator.onLine) throw new Error("offline");
+    if (preferredServer) {
+      const result = await checkServer(preferredServer, signal, mode);
+      if (runId !== testRunId || signal.aborted) throw new DOMException("Test cancelled", "AbortError");
+      return result;
+    }
     try {
       const list = await fetchWithTimeout(SERVER_LIST_URL, {
         method: "GET",
@@ -543,7 +634,7 @@
 
       const results = await Promise.all(candidates.map(async (server) => {
         try {
-          return await checkServer(server, signal);
+          return await checkServer(server, signal, mode);
         } catch (error) {
           if (error.name === "AbortError" && signal.aborted) throw error;
           return null;
@@ -571,7 +662,7 @@
     signal.addEventListener("abort", relayAbort, { once: true });
     let bytes = 0;
     const started = performance.now();
-    const duration = TEST_DURATION;
+    const duration = TEST_MODES[currentTest?.mode || testMode].duration;
     let ended = false;
     const timer = window.setTimeout(() => {
       ended = true;
@@ -631,7 +722,7 @@
   async function measureUpload(server, signal, progress) {
     const payload = createUploadPayload();
     const started = performance.now();
-    const duration = UPLOAD_DURATION;
+    const duration = TEST_MODES[currentTest?.mode || testMode].duration;
     let uploadedBytes = 0;
     let ended = false;
     const active = new Set();
@@ -717,6 +808,8 @@
     elements.error.hidden = true;
     elements.offlineNote.hidden = navigator.onLine;
     elements.start.disabled = !navigator.onLine || active;
+    elements.serverSelect.disabled = active || serverCatalog.length === 0;
+    elements.testMode.disabled = active;
   }
 
   function clearDisplayedResults() {
@@ -738,7 +831,7 @@
     }
     const runId = ++testRunId;
     const controller = new AbortController();
-    currentTest = { controller, stage: "discovery", progress: 0 };
+    currentTest = { controller, stage: "discovery", progress: 0, mode: testMode };
     currentErrorKey = null;
     setActive(true);
     clearDisplayedResults();
@@ -752,7 +845,10 @@
     currentResult = null;
     elements.shareActions.hidden = true;
     try {
-      const selected = await selectServer(controller.signal, runId);
+      const preferredServer = elements.serverSelect.value === "auto"
+        ? null
+        : serverCatalog[Number(elements.serverSelect.value)];
+      const selected = await selectServer(controller.signal, runId, preferredServer || null, currentTest.mode);
       if (controller.signal.aborted || runId !== testRunId) return;
       currentTest.serverName = selected.server.name;
       elements.serverLabel.textContent = t("serverLabel", selected.server.name);
@@ -1073,6 +1169,20 @@
     }
     applyLanguage();
   });
+  elements.serverSelect.addEventListener("change", () => {
+    const selectedIndex = elements.serverSelect.value;
+    const selected = selectedIndex === "auto" ? null : serverCatalog[Number(selectedIndex)];
+    serverPreference = selected ? serverKey(selected) : "auto";
+    try { localStorage.setItem(SERVER_PREFERENCE_KEY, serverPreference); } catch (error) {
+      console.warn("Could not save the selected test server.", error);
+    }
+  });
+  elements.testMode.addEventListener("change", () => {
+    testMode = elements.testMode.value === "accurate" ? "accurate" : "quick";
+    try { localStorage.setItem(TEST_MODE_KEY, testMode); } catch (error) {
+      console.warn("Could not save the selected test mode.", error);
+    }
+  });
   elements.start.addEventListener("click", startTest);
   elements.retry.addEventListener("click", startTest);
   elements.cancel.addEventListener("click", cancelTest);
@@ -1092,7 +1202,10 @@
     renderHistory();
     showToast(t("historyCleared"));
   });
-  window.addEventListener("online", updateOnlineStatus);
+  window.addEventListener("online", () => {
+    updateOnlineStatus();
+    if (!serverCatalog.length) loadServerCatalog();
+  });
   window.addEventListener("offline", updateOnlineStatus);
   const connection = getConnection();
   if (connection && connection.addEventListener) connection.addEventListener("change", refreshNetworkInfo);
@@ -1100,6 +1213,8 @@
   applyLanguage();
   updateOnlineStatus();
   renderHistory();
+  elements.testMode.value = testMode;
+  loadServerCatalog();
 
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
     window.addEventListener("load", () => {
