@@ -6,6 +6,10 @@ This project uses a lightweight, human-maintained changelog. Entries describe us
 
 ## [Unreleased]
 
+- Added manual public test-server selection alongside automatic measured-latency selection.
+- Added Quick and Accurate test modes with saved per-device preferences.
+- Added install-ready 192px and 512px PNG app icons, including Android maskable and Apple touch icon support.
+- Expanded automated mobile browser checks for styles, responsive overflow, language switching, server options, and test-mode persistence.
 - Expanded automated checks for HTML structure, JavaScript element references, PWA metadata, and cached app-shell assets.
 - Added JavaScript syntax checks to continuous integration.
 - Added user support and troubleshooting guidance.
